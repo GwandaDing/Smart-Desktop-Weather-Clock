@@ -138,7 +138,16 @@ uint8_t app_weather_fetch(void)
   tmp.code = (int16_t)weathercode->valueint;
   tmp.wind = cJSON_IsNumber(windspeed) ? (uint16_t)(windspeed->valuedouble + 0.5) : 0;
 
-  if (cJSON_IsString(wtime) && wtime->valuestring != NULL && strlen(wtime->valuestring) >= 16)
+  app_datetime_t dt;
+  app_rtc_get_datetime(&dt);
+
+  /* 更新时间优先用设备本地时钟记录, 保证与主界面时间一致;
+   * 若时钟未校时, 才回退到天气接口返回的时间 */
+  if (app_rtc_is_set())
+  {
+    snprintf(tmp.updated, sizeof(tmp.updated), "%02d:%02d", dt.hour, dt.minute);
+  }
+  else if (cJSON_IsString(wtime) && wtime->valuestring != NULL && strlen(wtime->valuestring) >= 16)
   {
     memcpy(tmp.updated, wtime->valuestring + 11, 5);
     tmp.updated[5] = '\0';
@@ -148,16 +157,14 @@ uint8_t app_weather_fetch(void)
     strcpy(tmp.updated, "--:--");
   }
 
-  app_datetime_t dt;
-  app_rtc_get_datetime(&dt);
   night = (dt.hour >= 19 || dt.hour < 6);
 
   code_to_text(tmp.code, night, &tmp);
   tmp.valid = 1;
 
+  cJSON_Delete(root);
   s_weather = tmp;
   s_seq++;
-  cJSON_Delete(root);
   return 1;
 }
 

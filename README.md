@@ -53,8 +53,8 @@ WiFi 模块使用 **ESP8266（AT 固件）**，默认接在 **USART3**（正点�
 
 ### 时间
 
-1. [WorldTimeAPI](http://worldtimeapi.org) `/api/timezone/Asia/Shanghai`，解析 `unixtime` 和 `utc_offset`
-2. 失败时兜底：苏宁时间接口 `http://quan.suning.com/getSysTime.do`，解析 `sysTime2`
+1. 苏宁时间接口 `http://quan.suning.com/getSysTime.do`，解析 `sysTime2`（返回的就是东八区本地时间，国内网络最快）
+2. 失败时兜底：[WorldTimeAPI](http://worldtimeapi.org) `/api/timezone/Asia/Shanghai`，解析 `unixtime` 并加上 `utc_offset` 时区
 
 ### 天气
 
